@@ -3,6 +3,7 @@ import { app } from "../../scripts/app.js";
 
 const PACK = "ToDynamicPipe";
 const UNPACK = "FromDynamicPipe";
+const UNPACK_V2 = "FromDynamicPipeV2";
 const PIPE_TYPE = "DYNAMIC_PIPE";
 const SCHEMA_WIDGET = "_schema";
 const CONFIGURING = Symbol("dynamicPipeConfiguring");
@@ -19,6 +20,11 @@ const WORKFLOW_BINDINGS = new WeakMap();
 
 function isNode(node, type) {
   return node?.comfyClass === type || node?.type === type;
+}
+
+
+function isUnpack(node) {
+  return isNode(node, UNPACK) || isNode(node, UNPACK_V2);
 }
 
 
@@ -607,22 +613,25 @@ function resizeNode(node) {
 
 function applySchemaToUnpack(node, schema, preserveLinks = false) {
   schema = normalizeSchema(schema);
-  if (preserveLinks && schema.length < (node.outputs?.length || 0)) {
+  // V2 slot zero belongs to the node definition, never to the serialized fields.
+  const fixedCount = isNode(node, UNPACK_V2) ? 1 : 0;
+  const outputs = node.outputs || [];
+  const fields = outputs.slice(fixedCount);
+  if (preserveLinks && schema.length < fields.length) {
     return;
   }
 
   const oldSchema = normalizeSchema(parseWidgetSchema(node));
-  for (let index = 0; index < (node.outputs?.length || 0); index++) {
-    const output = node.outputs[index];
+  for (const [index, output] of fields.entries()) {
     output.dynamicPipeKey ||= oldSchema[index]?.key;
   }
 
   const existing = new Map(
-    (node.outputs || [])
+    fields
       .filter((output) => output.dynamicPipeKey != null)
       .map((output) => [String(output.dynamicPipeKey), output]),
   );
-  const desired = [];
+  const desired = outputs.slice(0, fixedCount);
   for (const field of schema) {
     let output = existing.get(field.key);
     if (!output) {
@@ -1054,7 +1063,7 @@ function refreshVisiblePack(node) {
     node[PACK_PRESENTATION_SIGNATURE] = signature;
 
     for (const candidate of nodesFor(graphFor(node))) {
-      if (!isNode(candidate, UNPACK)) {
+      if (!isUnpack(candidate)) {
         continue;
       }
       const context = upstreamPackContext(candidate, path);
@@ -1214,7 +1223,7 @@ function reconcileWorkflow(rootGraph, mode = "passive") {
 
   for (const presentation of presentations) {
     const { node, dto, path } = presentation;
-    if (!isNode(node, UNPACK)) {
+    if (!isUnpack(node)) {
       continue;
     }
     const context = upstreamPackContext(node, path);
@@ -1230,7 +1239,7 @@ function reconcileWorkflow(rootGraph, mode = "passive") {
   }
 
   for (const node of nodesFor(rootGraph)) {
-    if (!isNode(node, UNPACK)) {
+    if (!isUnpack(node)) {
       continue;
     }
     installSchemaSerializer(node);
@@ -1420,7 +1429,7 @@ function setupNode(node) {
       input.dynamicPipeConfigured = true;
     }
     updatePack(node, true);
-  } else if (isNode(node, UNPACK)) {
+  } else if (isUnpack(node)) {
     applySchemaToUnpack(node, parseWidgetSchema(node), true);
     syncUnpack(node, true);
   }
@@ -1431,7 +1440,7 @@ app.registerExtension({
   name: "DynamicPipe.slots",
 
   beforeRegisterNodeDef(nodeType, nodeData) {
-    if (nodeData.name !== PACK && nodeData.name !== UNPACK) {
+    if (![PACK, UNPACK, UNPACK_V2].includes(nodeData.name)) {
       return;
     }
 
@@ -1485,7 +1494,7 @@ app.registerExtension({
       return result;
     };
 
-    if (nodeData.name === UNPACK) {
+    if (nodeData.name !== PACK) {
       const onRemoved = nodeType.prototype.onRemoved;
       nodeType.prototype.onRemoved = function () {
         clearVirtualWatches(this);
@@ -1527,13 +1536,13 @@ app.registerExtension({
   },
 
   nodeCreated(node) {
-    if (isNode(node, PACK) || isNode(node, UNPACK)) {
+    if (isNode(node, PACK) || isUnpack(node)) {
       setupNode(node);
     }
   },
 
   loadedGraphNode(node) {
-    if (isNode(node, PACK) || isNode(node, UNPACK)) {
+    if (isNode(node, PACK) || isUnpack(node)) {
       setTimeout(() => setupNode(node), 0);
     }
   },
@@ -1543,7 +1552,7 @@ app.registerExtension({
     bindWorkflow(rootGraph);
     for (const graph of graphsFor(rootGraph)) {
       for (const node of nodesFor(graph)) {
-        if (isNode(node, PACK) || isNode(node, UNPACK)) {
+        if (isNode(node, PACK) || isUnpack(node)) {
           setupNode(node);
         }
       }

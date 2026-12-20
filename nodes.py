@@ -101,12 +101,23 @@ class FromDynamicPipe:
         return tuple(values[field["key"]] for field in schema)
 
 
+class FromDynamicPipeV2(FromDynamicPipe):
+    RETURN_TYPES = DynamicReturnTypes((PIPE_TYPE,))
+    RETURN_NAMES = ("dynamic_pipe",)
+    DESCRIPTION = "Passes the original Dynamic Pipe through and exposes its named values."
+
+    def unpack(self, dynamic_pipe, _schema="[]"):
+        return (dynamic_pipe, *super().unpack(dynamic_pipe, _schema))
+
+
 NODE_CLASS_MAPPINGS = {
     "ToDynamicPipe": ToDynamicPipe,
     "FromDynamicPipe": FromDynamicPipe,
+    "FromDynamicPipeV2": FromDynamicPipeV2,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "ToDynamicPipe": "to Dynamic Pipe",
     "FromDynamicPipe": "from Dynamic Pipe",
+    "FromDynamicPipeV2": "from Dynamic Pipe V2",
 }

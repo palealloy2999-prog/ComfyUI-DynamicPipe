@@ -2,14 +2,15 @@
 
 [日本語版 README](./README.ja.md)
 
-A pair of ComfyUI custom nodes that packs any number of values of any type into a single dynamic pipe and unpacks them elsewhere in the workflow.
+These ComfyUI custom nodes pack any number of values of any type into a single dynamic pipe and unpack them elsewhere in the workflow.
 
-<img width="1324" height="645" alt="image" src="https://github.com/user-attachments/assets/0a07fa5e-98ab-460a-a17f-9345277a432c" />
+<img width="1116" height="371" alt="image" src="https://github.com/user-attachments/assets/a079c353-561b-4809-8768-46fbb7d3b9b1" />
 
 ## Nodes
 
 - `to Dynamic Pipe`: Packs IMAGE, MODEL, LATENT, STRING, and other values into one output.
 - `from Dynamic Pipe`: Creates outputs with the same names, types, and order as the inputs on `to Dynamic Pipe`.
+- `from Dynamic Pipe V2`: The first output passes the original `dynamic_pipe` to another receiver. The remaining outputs match `from Dynamic Pipe`.
 
 ## Usage
 

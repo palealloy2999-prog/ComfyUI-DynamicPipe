@@ -4,12 +4,13 @@
 
 任意の型・任意の本数の値を1本のpipeにまとめ、別のノードで展開するComfyUIカスタムノードです。
 
-<img width="1324" height="645" alt="image" src="https://github.com/user-attachments/assets/0a07fa5e-98ab-460a-a17f-9345277a432c" />
+<img width="1116" height="371" alt="image" src="https://github.com/user-attachments/assets/a079c353-561b-4809-8768-46fbb7d3b9b1" />
 
 ## ノード
 
 - `to Dynamic Pipe`: IMAGE、MODEL、LATENT、STRINGなどをまとめて出力します。
 - `from Dynamic Pipe`: `to Dynamic Pipe`の入力と同じ名前・型・順番の出力を表示します。
+- `from Dynamic Pipe V2`: 先頭の出力から受け取った`dynamic_pipe`をそのまま次のレシーブノードに渡せます。2番目以降の出力は`from Dynamic Pipe`と同じです。
 
 ## 使い方
 
