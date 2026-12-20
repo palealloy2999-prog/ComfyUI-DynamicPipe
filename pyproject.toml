@@ -1,7 +1,7 @@
 [project]
 name = "dynamicpipe"
-description = "Pack and unpack typed values through a dynamic pipe, preserving schemas across ComfyUI subgraph boundaries. Dynamic Pipeで型付きの値をまとめ、ComfyUIのサブグラフ境界を越えてスキーマを維持します。"
-version = "2.2.1"
+description = "Combine any number of inputs of any type into a single pipe and unpack them wherever needed in ComfyUI. 任意の型・本数の入力を1本のパイプにまとめ、必要な場所で展開できるComfyUIカスタムノードです。"
+version = "2.3.0"
 license = { text = "MIT License" }
 dependencies = []
 classifiers = [
